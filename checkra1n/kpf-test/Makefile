@@ -13,7 +13,7 @@ INC                     := $(ROOT)/include
 RA1N                    := $(ROOT)/checkra1n/kpf
 
 KPF_H                   := $(wildcard $(RA1N)/*.h) $(wildcard $(INC)/*.h) $(wildcard $(SRC)/kernel/*.h) $(wildcard $(SRC)/drivers/*.h)
-KPF_C                   := main.c $(wildcard $(RA1N)/*.c) $(wildcard $(RA1N)/*.S) $(SRC)/drivers/xnu/xnu.c $(SRC)/drivers/xnu/xnu.S
+KPF_C                   := main.c $(filter-out $(RA1N)/main.c, $(wildcard $(RA1N)/*.c)) $(wildcard $(RA1N)/*.S) $(SRC)/drivers/xnu/xnu.c $(SRC)/drivers/xnu/xnu.S
 KPF_LD_FLAGS            := -Wl,-fatal_warnings -Wl,-dead_strip $(KPF_LDFLAGS)
 KPF_CC_FLAGS            := -std=gnu17 -Wall -Wno-strict-prototypes -Werror=incompatible-function-pointer-types -O3 -flto -I$(INC) -I$(SRC)/kernel -I$(SRC)/drivers -DCHECKRA1N_VERSION='"x.y.z"' -Diprintf=printf -Dpanic=realpanic \
                            '-Djit_set_exec(m)=void pthread_jit_write_protect_np(int); pthread_jit_write_protect_np(m)' -DOVERRIDE_CACHEABLE_VIEW=0x800000000ULL -DDEV_BUILD -D_GNU_SOURCE -DKPF_TEST $(KPF_CFLAGS) $(KPF_LD_FLAGS)
@@ -55,7 +55,7 @@ xnu_S_linux.S: $(SRC)/drivers/xnu/xnu.S Makefile
 	sed -e 's/_pf_jit/pf_jit/g' $< > $@
 
 kpf-test.linux: Makefile $(KPF_C) $(KPF_H) shellcode_S_linux.S xnu_S_linux.S
-	$(LINUX_CC) -o $@ main.c -lbsd -g $(wildcard $(RA1N)/*.c) $(SRC)/drivers/xnu/xnu.c shellcode_S_linux.S xnu_S_linux.S $(KPF_CC_FLAGS_LINUX)
+	$(LINUX_CC) -o $@ main.c -lbsd -g $(filter-out $(RA1N)/main.c, $(wildcard $(RA1N)/*.c)) $(SRC)/drivers/xnu/xnu.c shellcode_S_linux.S xnu_S_linux.S $(KPF_CC_FLAGS_LINUX)
 
 clean:
 	rm -f kpf-test.ios kpf-test.macos kpf-test.linux
