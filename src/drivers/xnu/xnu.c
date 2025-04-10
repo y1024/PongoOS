@@ -568,6 +568,7 @@ xnu_pf_range_t* xnu_pf_all_x(struct mach_header_64* header) {
 }
 xnu_pf_patchset_t* xnu_pf_patchset_create(uint8_t pf_accesstype) {
     xnu_pf_patchset_t* r = malloc(sizeof(xnu_pf_patchset_t));
+    memset(r, 0, sizeof(xnu_pf_patchset_t));
     r->patch_head = NULL;
     r->jit_matcher = NULL;
     r->accesstype = pf_accesstype;
@@ -919,6 +920,7 @@ uint32_t* xnu_pf_maskmatch_emit(struct xnu_pf_maskmatch* patch, struct xnu_pf_pa
     }
 
     uint32_t jit_test[(4*2 + 4)];
+    patchset->p0 = 0; //Don't forget to initialize p0
     for (int i=0; i<cap; i++) {
         if (i == hi_entropy) {
             continue;
